@@ -12,11 +12,11 @@ class RWKV7Block(nn.Module):
     packed into a single 2D tensor `s` of shape `(batch_size, state_size)`.
 
     Attributes:
-        hidden_size: Total model embedding dimension `D`.
-        num_heads: Number of attention/WKV heads `H` (must divide `hidden_size`).
-        head_size: Per-head feature dimension `N = D // H`.
-        ffn_size: Hidden projection dimension for the channel-mixing FFN.
-        state_size: Total number of state elements per batch item.
+        hidden_size (int): Total model embedding dimension `D`.
+        num_heads (int): Number of attention/WKV heads `H` (must divide `hidden_size`).
+        head_size (int): Per-head feature dimension `N = D // H`.
+        ffn_size (int): Hidden projection dimension for the channel-mixing FFN.
+        state_size (int): Total number of state elements per batch item.
     """
 
     def __init__(
@@ -30,11 +30,11 @@ class RWKV7Block(nn.Module):
         """Initializes the RWKV-7 block and precomputes packed state offsets.
 
         Args:
-            hidden_size: Model embedding dimension `D`.
-            num_heads: Number of heads `H`; `hidden_size` must be divisible by `num_heads`.
-            ffn_mult: Multiplier applied to `hidden_size` to set channel-mixing hidden size.
-            lora_rank: Rank used for low-rank projections in time mixing.
-            eps: Small constant added to norms and denominators for numerical stability.
+            hidden_size (int): Model embedding dimension `D`.
+            num_heads (int): Number of heads `H`; `hidden_size` must be divisible by `num_heads`.
+            ffn_mult (float): Multiplier applied to `hidden_size` to set channel-mixing hidden size.
+            lora_rank (int): Rank used for low-rank projections in time mixing.
+            eps (float, optional): Small constant added to norms and denominators for numerical stability.
 
         Raises:
             ValueError: If `hidden_size` is not divisible by `num_heads`.
@@ -111,9 +111,9 @@ class RWKV7Block(nn.Module):
         """Creates a zero-initialized packed state tensor for a given batch size.
 
         Args:
-            batch_size: Number of sequences in the batch.
-            device: Target device for the state tensor.
-            dtype: Data type for the state tensor.
+            batch_size  (int): Number of sequences in the batch.
+            device (torch.device, optional): Target device for the state tensor.
+            dtype (torch.dtype, optional): Data type for the state tensor.
 
         Returns:
             Zero tensor of shape `(batch_size, state_size)`.
@@ -134,9 +134,9 @@ class RWKV7Block(nn.Module):
         """Runs RWKV-7 token shift and dynamic delta-rule WKV recurrence over `x`.
 
         Args:
-            x: Normalized sequence input of shape `(B, T, D)`.
-            prev_x: Previous token before `x[:, 0]` of shape `(B, D)`.
-            wkv_state: Recurrent WKV matrix state of shape `(B, H, N, N)`.
+            x (torch.Tensor): Normalized sequence input of shape `(B, T, D)`.
+            prev_x (torch.Tensor): Previous token before `x[:, 0]` of shape `(B, D)`.
+            wkv_state (torch.Tensor): Recurrent WKV matrix state of shape `(B, H, N, N)`.
 
         Returns:
             Tuple of:
@@ -222,8 +222,8 @@ class RWKV7Block(nn.Module):
         """Runs RWKV-7 token-shifted squared-ReLU channel mixing over `x`.
 
         Args:
-            x: Normalized sequence input of shape `(B, T, D)`.
-            prev_x: Previous token before `x[:, 0]` of shape `(B, D)`.
+            x (torch.Tensor): Normalized sequence input of shape `(B, T, D)`.
+            prev_x (torch.Tensor): Previous token before `x[:, 0]` of shape `(B, D)`.
 
         Returns:
             Tuple of:
@@ -244,8 +244,8 @@ class RWKV7Block(nn.Module):
         """Applies the RWKV-7 block to a sequence tensor and updates the packed state.
 
         Args:
-            x: Input sequence tensor of shape `(batch_size, seq_len, hidden_size)`.
-            s: Packed state tensor of shape `(batch_size, state_size)`.
+            x (torch.Tensor): Input sequence tensor of shape `(batch_size, seq_len, hidden_size)`.
+            s (torch.Tensor): Packed state tensor of shape `(batch_size, state_size)`.
 
         Returns:
             Tuple `(out, next_s)` where `out` has shape
