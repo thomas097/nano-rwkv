@@ -5,6 +5,13 @@ from tokenizers.pre_tokenizers import ByteLevel
 from tokenizers.trainers import BpeTrainer
 from tokenizers.decoders import ByteLevel as ByteLevelDecoder
 
+SPECIAL_TOKENS: list[str] = [
+    "<PAD>",
+    "<UNK>",
+    "<BOD>",
+    "<EOT>", # End-of-Turn
+]
+
 def main(
     dataset_paths: list[str],
     model_dir: str,
@@ -15,12 +22,11 @@ def main(
     tokenizer.pre_tokenizer = ByteLevel(add_prefix_space=True)
     tokenizer.decoder = ByteLevelDecoder()
 
-    special_tokens = ["<PAD>", "<UNK>", "<BOS>", "<EOS>", "<EOT>"]
     trainer = BpeTrainer(
         vocab_size=vocab_size,
         show_progress=True,
         min_frequency=2,
-        special_tokens=special_tokens,
+        special_tokens=SPECIAL_TOKENS,
     )
 
     tokenizer.train(
@@ -39,7 +45,7 @@ def main(
 if __name__ == '__main__':
     main(
         dataset_paths=[
-            "datasets/switchboard.txt"
+            "datasets/switchboard.txt",
         ],
         model_dir="outputs/dialogue-rwkv7",
         vocab_size=16_000
